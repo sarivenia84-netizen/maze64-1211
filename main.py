@@ -1,3 +1,4 @@
+# 64-Maze Blitz: flat padded-grid BFS with early exit on E.
 import os
 
 TBL = bytes.maketrans(b'#SE.', b'#...')
