@@ -1,92 +1,91 @@
-# 64-Maze Blitz: flat padded-grid BFS with early exit on E.
+"""Fast stdlib-only solver for the 64-Maze Blitz bounty."""
+
 import os
 
-TBL = bytes.maketrans(b'#SE.', b'#...')
+
+def shortest_path(grid, width, start, end):
+    """Return the step count in a flat, wall-padded bytearray maze."""
+    grid[start] = 35
+    frontier = [start]
+    steps = 0
+
+    while frontier:
+        steps += 1
+        next_frontier = []
+        append = next_frontier.append
+        for cell in frontier:
+            neighbor = cell - 1
+            if grid[neighbor] != 35:
+                if neighbor == end:
+                    return steps
+                grid[neighbor] = 35
+                append(neighbor)
+
+            neighbor = cell + 1
+            if grid[neighbor] != 35:
+                if neighbor == end:
+                    return steps
+                grid[neighbor] = 35
+                append(neighbor)
+
+            neighbor = cell - width
+            if grid[neighbor] != 35:
+                if neighbor == end:
+                    return steps
+                grid[neighbor] = 35
+                append(neighbor)
+
+            neighbor = cell + width
+            if grid[neighbor] != 35:
+                if neighbor == end:
+                    return steps
+                grid[neighbor] = 35
+                append(neighbor)
+
+        frontier = next_frontier
+
+    return -1
 
 
 def main():
-    fid = os.listdir('/input')[0]
-    with open('/input/' + fid, 'rb') as f:
-        data = f.read().split(b'\n')
-    res = []
-    rapp = res.append
-    p = 0
-    t = int(data[p])
-    p += 1
-    for _ in range(t):
-        r, c = map(int, data[p].split())
-        p += 1
-        W = c + 2
-        grid = bytearray(b'#' * W)
-        s = e = -1
-        for _r in range(r):
-            row = data[p]
-            p += 1
-            base = len(grid)
-            sj = row.find(83)
-            ej = row.find(69)
-            grid += b'#'
-            grid += row[:c].translate(TBL)
-            grid += b'#'
-            if sj >= 0:
-                s = base + 1 + sj
-            if ej >= 0:
-                e = base + 1 + ej
-        grid += b'#' * W
-        d = 0
-        cur = [s]
-        grid[s] = 35
-        ans = -1
-        found = False
-        while cur and not found:
-            nxt = []
-            ap = nxt.append
-            d += 1
-            for u in cur:
-                v = u - 1
-                gv = grid[v]
-                if gv == 46:
-                    if v == e:
-                        ans = d
-                        found = True
-                        break
-                    grid[v] = 35
-                    ap(v)
-                v = u + 1
-                gv = grid[v]
-                if gv == 46:
-                    if v == e:
-                        ans = d
-                        found = True
-                        break
-                    grid[v] = 35
-                    ap(v)
-                v = u - W
-                gv = grid[v]
-                if gv == 46:
-                    if v == e:
-                        ans = d
-                        found = True
-                        break
-                    grid[v] = 35
-                    ap(v)
-                v = u + W
-                gv = grid[v]
-                if gv == 46:
-                    if v == e:
-                        ans = d
-                        found = True
-                        break
-                    grid[v] = 35
-                    ap(v)
-            cur = nxt
-        rapp(ans)
-    outdir = '/output'
-    os.makedirs(outdir, exist_ok=True)
-    with open(outdir + '/' + fid[:-3] + '.out', 'w') as f:
-        f.write('\n'.join(map(str, res)))
-        f.write('\n')
+    filename = os.listdir("/input")[0]
+    with open("/input/" + filename, "rb") as source:
+        data = source.read()
+
+    position = 0
+
+    def read_int():
+        nonlocal position
+        while data[position] <= 32:
+            position += 1
+        value = 0
+        while data[position] > 32:
+            value = value * 10 + data[position] - 48
+            position += 1
+        return value
+
+    answers = []
+    for _ in range(read_int()):
+        rows = read_int()
+        columns = read_int()
+        width = columns + 2
+        grid = bytearray(b"#") * ((rows + 2) * width)
+
+        for row in range(1, rows + 1):
+            while data[position] <= 32:
+                position += 1
+            offset = row * width + 1
+            grid[offset:offset + columns] = data[position:position + columns]
+            position += columns
+
+        start = grid.find(83)
+        end = grid.find(69)
+        answers.append(str(shortest_path(grid, width, start, end)))
+
+    output_name = filename[:-3] + ".out"
+    with open("/output/" + output_name, "wb") as destination:
+        destination.write(("\n".join(answers) + "\n").encode())
 
 
-main()
-
+if __name__ == "__main__":
+    main()
