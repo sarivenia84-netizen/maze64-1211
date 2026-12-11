@@ -8,6 +8,7 @@ def main():
     with open('/input/' + fid, 'rb') as f:
         data = f.read().split(b'\n')
     res = []
+    rapp = res.append
     p = 0
     t = int(data[p])
     p += 1
@@ -42,7 +43,8 @@ def main():
             d += 1
             for u in cur:
                 v = u - 1
-                if grid[v] == 46:
+                gv = grid[v]
+                if gv == 46:
                     if v == e:
                         ans = d
                         found = True
@@ -50,7 +52,8 @@ def main():
                     grid[v] = 35
                     ap(v)
                 v = u + 1
-                if grid[v] == 46:
+                gv = grid[v]
+                if gv == 46:
                     if v == e:
                         ans = d
                         found = True
@@ -58,7 +61,8 @@ def main():
                     grid[v] = 35
                     ap(v)
                 v = u - W
-                if grid[v] == 46:
+                gv = grid[v]
+                if gv == 46:
                     if v == e:
                         ans = d
                         found = True
@@ -66,7 +70,8 @@ def main():
                     grid[v] = 35
                     ap(v)
                 v = u + W
-                if grid[v] == 46:
+                gv = grid[v]
+                if gv == 46:
                     if v == e:
                         ans = d
                         found = True
@@ -74,7 +79,7 @@ def main():
                     grid[v] = 35
                     ap(v)
             cur = nxt
-        res.append(ans)
+        rapp(ans)
     outdir = '/output'
     os.makedirs(outdir, exist_ok=True)
     with open(outdir + '/' + fid[:-3] + '.out', 'w') as f:
